@@ -1,18 +1,22 @@
 import OMAStatements.S_mo_362873
 
+-- Credit: @kellykeegan575-code
+-- Reduce the cubic modulo nine, then construct witnesses from the two quotients.
 theorem OMA.solution : type_of% @OMA.S_mo_362873.main := by
-  refine fun n => ⟨?_, fun ⟨h3, h6⟩ => ?_⟩
-  · rintro ⟨a, b, c, rfl⟩
-    have e := ZMod.intCast_mod (a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c) 9
-    have := (by decide +kernel : ∀ a b c : ZMod 9, a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c ≠ 3 ∧
-      a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c ≠ 6) a b c
-    push_cast at e this
-    constructor <;> intro k <;> rw [k] at e
-    exacts [this.1 (by simpa using e.symm), this.2 (by simpa using e.symm)]
-  · rcases (by omega : n % 3 = 1 ∨ n % 3 = 2 ∨ n % 9 = 0) with h | h | h
-    · obtain ⟨k, rfl⟩ : ∃ k, n = 3 * k + 1 := ⟨n / 3, by omega⟩
-      exact ⟨k, k, k + 1, by ring⟩
-    · obtain ⟨k, rfl⟩ : ∃ k, n = 3 * k + 2 := ⟨n / 3, by omega⟩
-      exact ⟨k, k + 1, k + 1, by ring⟩
-    · obtain ⟨k, rfl⟩ : ∃ k, n = 9 * k := ⟨n / 9, by omega⟩
-      exact ⟨k - 1, k, k + 1, by ring⟩
+  intro n
+  constructor
+  · rintro ⟨a,b,c,rfl⟩
+    have h : ∀ x y z : ZMod 9, let t := x^3+y^3+z^3-3*x*y*z;
+                               t ≠ 3 ∧ t ≠ 6 := by decide +kernel
+    have e := ZMod.intCast_mod (a^3+b^3+c^3-3*a*b*c) 9
+    push_cast at e
+    have t := h a b c
+    constructor <;> intro k <;> rw [k] at e <;> norm_num at e <;> grind
+  · intro h
+    let k := n / 3
+    let j := n / 9
+    by_cases p : n % 3 = 1
+    · exact ⟨k,k,k+1,by ring_nf; omega⟩
+    by_cases q : n % 3 = 2
+    · exact ⟨k,k+1,k+1,by ring_nf; omega⟩
+    exact ⟨j-1,j,j+1,by ring_nf; omega⟩
