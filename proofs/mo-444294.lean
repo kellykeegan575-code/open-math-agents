@@ -1,28 +1,22 @@
 import OMAStatements.S_mo_444294
 
+-- Credit: @kellykeegan575-code
 open OMA.S_mo_444294
 
 theorem OMA.solution : type_of% @OMA.S_mo_444294.main := by
   intro G _
-  refine { refl := ?_, trans := ?_, antisymm := ?_ }
-  · intro x
-    exact ⟨le_rfl, fun h hh => ⟨1, x.N.one_mem, h, hh, (one_mul h).symm⟩⟩
-  · intro x y z hxy hyz
-    refine ⟨hyz.1.trans hxy.1, fun h hh => ?_⟩
-    obtain ⟨n, hn, h', hh', rfl⟩ := hxy.2 h hh
-    obtain ⟨n', hn', h'', hh'', rfl⟩ := hyz.2 h' hh'
-    exact ⟨n * n', x.N.mul_mem hn (hxy.1 hn'), h'', hh'', (mul_assoc _ _ _).symm⟩
-  · intro x y hxy hyx
-    have hN : x.N = y.N := le_antisymm hyx.1 hxy.1
-    have hH : x.H = y.H := by
-      apply le_antisymm
-      · intro h hh
-        obtain ⟨n, hn, h', hh', rfl⟩ := hxy.2 h hh
-        exact y.H.mul_mem (y.le (hN ▸ hn)) hh'
-      · intro h hh
-        obtain ⟨n, hn, h', hh', rfl⟩ := hyx.2 h hh
-        exact x.H.mul_mem (x.le (hN ▸ hn)) hh'
-    cases x; cases y
-    simp only at hN hH
-    subst hN; subst hH
-    rfl
+  have sub {x y : NPair G} (r : rel x y) (s : rel y x) : x.H ≤ y.H := by
+    intro h hh
+    obtain ⟨n,hn,b,hb,rfl⟩ := r.2 h hh
+    exact y.H.mul_mem (y.le (s.1 hn)) hb
+  refine { refl := fun x => ⟨le_rfl, fun h hh =>
+    ⟨1, x.N.one_mem, h, hh, (one_mul h).symm⟩⟩, trans := ?_, antisymm := ?_ }
+  · intro x y z r s
+    refine ⟨s.1.trans r.1, fun h hh => ?_⟩
+    obtain ⟨a,ha,b,hb,rfl⟩ := r.2 h hh
+    obtain ⟨c,hc,d,hd,rfl⟩ := s.2 b hb
+    exact ⟨a*c, x.N.mul_mem ha (r.1 hc), d, hd, (mul_assoc ..).symm⟩
+  · intro x y r s
+    have := le_antisymm (sub r s) (sub s r)
+    have := le_antisymm r.1 s.1
+    cases x; cases y; grind
